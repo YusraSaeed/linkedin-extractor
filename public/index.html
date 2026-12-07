@@ -1,12 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LinkedIn Profile Batch Extractor</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LinkedIn Batch Extractor</title><style>
 :root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#182535;background:#f3f6fa}*{box-sizing:border-box}body{margin:0;padding:36px 16px}.panel{max-width:930px;margin:0 auto;background:white;padding:30px;border:1px solid #dbe3ed;border-radius:18px;box-shadow:0 8px 32px #25364a0b}h1{margin:0 0 9px;font-size:26px}p{color:#566578;line-height:1.5}.drop{padding:38px 18px;text-align:center;background:#f6f9ff;border:2px dashed #95b2db;border-radius:13px;cursor:pointer;margin:24px 0 12px}.drop.over{background:#e5efff;border-color:#1366c3}.drop strong{display:block;font-size:18px;margin:4px}.minor{font-size:13px;color:#697b90}button{border:0;background:#0a66c2;color:white;padding:12px 19px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer}button:disabled{background:#b5c2d2;cursor:not-allowed}button.secondary{background:#e8f0fb;color:#0a55a2}button.outline{background:#167447}button.outline:disabled{background:#b5c2d2}input[type=text],input[type=password],textarea{font:inherit;border:1px solid #cbd6e4;padding:10px;border-radius:7px;width:100%;min-width:0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-row{display:flex;flex-direction:column;gap:5px}.form-row label{font-size:13px;font-weight:600;color:#364c63}.nocobox{border:1px solid #dae5ef;background:#f9fbfd;border-radius:12px;padding:18px;margin:20px 0}.nocobox h2{margin:0 0 8px;font-size:19px}.nocobox textarea{height:80px;resize:vertical;font:13px monospace}.subtle{font-size:12px;color:#617386}.error-box{color:#9c2828;white-space:pre-wrap}.actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}input[type=file]{display:none}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 8px}.status{padding:12px 14px;background:#f2f7ff;border-radius:9px;display:none;color:#21486a;margin:14px 0}.counts{font-weight:600;margin-top:16px}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}th{text-align:left;background:#f4f7fb;color:#5b6c7d}td,th{padding:10px 11px;border-bottom:1px solid #e8edf3;vertical-align:top}td:first-child{max-width:340px;overflow-wrap:anywhere}.ok{color:#137344}.warn{color:#aa6405}.bad{color:#b62a2a}.note{border-left:3px solid #90b4d8;padding-left:12px;font-size:13px;margin-top:20px}@media(max-width:640px){.panel{padding:16px}h1{font-size:22px}.form-grid{grid-template-columns:1fr}}
 
 .upload-progress{margin:16px 0;padding:14px;background:#f2f7ff;border:1px solid #d8e5f5;border-radius:10px}.upload-progress[hidden]{display:none}.upload-progress-track{height:15px;background:#d7e2ef;border-radius:999px;overflow:hidden;margin:10px 0}.upload-progress-fill{height:100%;width:0%;background:#167447;transition:width .2s ease}.upload-progress-label{font-weight:650;color:#21486a}.upload-progress-detail{color:#526476;font-size:13px;margin-top:5px}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.tile{background:#f4f7fb;border-radius:10px;padding:12px}.tile strong{display:block;font-size:23px}.tile span{font-size:12px;color:#526476}.notice{padding:12px;background:#fff8e7;border-radius:9px;color:#68480f;margin:10px 0}.tag{font-size:12px;font-weight:600}.actions-row{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:640px){.summary{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><main class="panel"><h1>LinkedIn Profile Batch Extractor</h1><p>Select or drag in saved <b>MHTML</b> or <b>HTML</b> profile files.</p><div class="drop" id="drop" tabindex="0" role="button"><strong>Drop saved profile files here</strong><span>or click to choose multiple files</span><div class="minor">MHTML recommended · Multiple files supported</div></div><input id="filepicker" type="file" accept=".html,.htm,.mhtml,.mht" multiple><div class="toolbar"><button id="run" disabled>Extract profiles</button><button id="csv" class="secondary" disabled>Download combined CSV</button><button id="nocosend" class="outline" disabled>Update NocoDB</button><button id="report" class="secondary" disabled>Download update report</button><button id="clear" class="secondary">Clear</button></div><div id="status" class="status" aria-live="polite"></div><div class="upload-progress" id="upload-progress" hidden><div class="upload-progress-label" id="upload-progress-label" aria-live="polite">0 profiles updated in NocoDB</div><div class="upload-progress-track" role="progressbar" aria-label="NocoDB update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="upload-progress-track"><div class="upload-progress-fill" id="upload-progress-fill"></div></div><div class="upload-progress-detail" id="upload-progress-detail"></div></div><div id="count" class="counts"></div><div id="summary" class="summary" hidden></div><div id="notice" class="notice" hidden></div><div style="overflow-x:auto"><table><thead><tr><th>File</th><th>Name</th><th>Experience</th><th>Education</th><th>Status / Reason</th></tr></thead><tbody id="results"></tbody></table></div></main><script>
+</style></head><body><main class="panel"><h1>LinkedIn Batch Extractor</h1><p>Select or drag in saved <b>MHTML</b> or <b>HTML</b> profile files.</p><fieldset id="mode-select" style="border:1px solid #dbe3ed;border-radius:9px;padding:12px;margin:16px 0"><legend>Extraction type</legend><label style="margin-right:24px"><input type="radio" name="mode" value="individual" checked> Individual</label><label><input type="radio" name="mode" value="organization"> Organization</label></fieldset><div class="drop" id="drop" tabindex="0" role="button"><strong>Drop saved profile files here</strong><span>or click to choose multiple files</span><div class="minor">MHTML recommended · Multiple files supported</div></div><input id="filepicker" type="file" accept=".html,.htm,.mhtml,.mht" multiple><div class="toolbar"><button id="run" disabled>Extract profiles</button><button id="csv" class="secondary" disabled>Download combined CSV</button><button id="nocosend" class="outline" disabled>Update NocoDB</button><button id="report" class="secondary" disabled>Download update report</button><button id="clear" class="secondary">Clear</button></div><div id="status" class="status" aria-live="polite"></div><div class="upload-progress" id="upload-progress" hidden><div class="upload-progress-label" id="upload-progress-label" aria-live="polite">0 profiles updated in NocoDB</div><div class="upload-progress-track" role="progressbar" aria-label="NocoDB update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="upload-progress-track"><div class="upload-progress-fill" id="upload-progress-fill"></div></div><div class="upload-progress-detail" id="upload-progress-detail"></div></div><div id="count" class="counts"></div><div id="summary" class="summary" hidden></div><div id="notice" class="notice" hidden></div><div style="overflow-x:auto"><table><thead><tr><th>File</th><th>Name</th><th id="detail1">Experience</th><th id="detail2">Education</th><th>Status / Reason</th></tr></thead><tbody id="results"></tbody></table></div></main><script src="/organization.js"></script><script>
 
 'use strict';
 const $ = id => document.getElementById(id);
 let selected = [], extracted = [];
+let mode = "individual", busy = false;
+function setBusy(value){busy=value;$("mode-select").disabled=value;$("filepicker").disabled=value;$("clear").disabled=value;}
 const dec = new TextDecoder('utf-8');
 const clean = v => String(v || '').replace(/\s+/g,' ').trim();
 const text = el => el ? clean(el.textContent) : '';
@@ -56,6 +58,7 @@ function getProfile(doc){
 }
 function decodeQP(value){const bytes=[];for(let i=0;i<value.length;i++){if(value[i]==='='){if(value[i+1]==='\r'&&value[i+2]==='\n'){i+=2;continue;}if(value[i+1]==='\n'){i++;continue;}const hex=value.slice(i+1,i+3);if(/^[a-f0-9]{2}$/i.test(hex)){bytes.push(parseInt(hex,16));i+=2;continue;}}bytes.push(value.charCodeAt(i)&255);}return dec.decode(new Uint8Array(bytes));}
 function htmlFromMHTML(binary){
+  const snapshot=binary.slice(0,12000).match(/^Snapshot-Content-Location:\s*(https?:\/\/[^\r\n]+)/im)?.[1]?.trim();
   const normalized=binary.replace(/\r\n/g,'\n');
   const boundary=normalized.match(/boundary\s*=\s*"?([^"\s;\n]+)/i)?.[1];if(!boundary)throw Error('MHTML multipart boundary not found');
   const chunks=normalized.split('--'+boundary);let best=null;
@@ -65,7 +68,9 @@ function htmlFromMHTML(binary){
     let html='';if(encoding==='quoted-printable')html=decodeQP(body);else if(encoding==='base64'){
       const raw=atob(body.replace(/\s/g,''));html=dec.decode(Uint8Array.from(raw,c=>c.charCodeAt(0)));
     }else html=body;
-    if(!best||source.includes('linkedin.com/in/')){best=html;if(source.includes('linkedin.com/in/'))break;}
+    if(!best)best=html;
+    if(snapshot && source===snapshot){best=html;break;}
+    if(!snapshot && /linkedin\.com\/(?:in|company)\//i.test(source)){best=html;break;}
   }
   if(!best)throw Error('No HTML page found in MHTML');return best;
 }
@@ -101,16 +106,21 @@ function csvRows(rows){return '\uFEFF'+rows.map(row=>row.map(escCSV).join(',')).
 function combinedCSV(){const keys=['sourceFile',...new Set(extracted.flatMap(x=>Object.keys(x.result)))];return csvRows([keys,...extracted.map(x=>keys.map(k=>k==='sourceFile'?x.file.name:x.result[k]||''))]);}
 function download(bytes,filename,mime){const blob=new Blob([bytes],{type:mime});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),2000);}
 function showStatus(msg){$('status').style.display='block';$('status').textContent=msg;}
-function updateSelection(files){selected=[...files].filter(f=>/\.(html?|mhtml?|mht)$/i.test(f.name));extracted=[];lastReport=[];$('run').disabled=!selected.length;$('csv').disabled=true;$('nocosend').disabled=true;$('report').disabled=true;$('results').replaceChildren();$('summary').hidden=true;$('upload-progress').hidden=true;$('notice').hidden=true;$('count').textContent=selected.length?`${selected.length} file(s) selected`:'';showStatus(selected.length?'Ready to extract.':'No supported files selected.');}
+function updateSelection(files){if(busy)return;selected=[...files].filter(f=>/\.(html?|mhtml?|mht)$/i.test(f.name));extracted=[];lastReport=[];$('run').disabled=!selected.length;$('csv').disabled=true;$('nocosend').disabled=true;$('report').disabled=true;$('results').replaceChildren();$('summary').hidden=true;$('upload-progress').hidden=true;$('notice').hidden=true;$('count').textContent=selected.length?`${selected.length} file(s) selected`:'';showStatus(selected.length?'Ready to extract.':'No supported files selected.');}
 function addRow(file,name,exp,edu,state,cls){const tr=document.createElement('tr');for(const s of [file,name,exp,edu,state]){const td=document.createElement('td');td.textContent=s;tr.append(td);}tr.lastChild.className=cls;$('results').append(tr);return tr;}
 let lastReport=[];
-async function runBatch(){extracted=[];lastReport=[];$('results').replaceChildren();$('run').disabled=true;$('csv').disabled=true;$('nocosend').disabled=true;$('report').disabled=true;$('summary').hidden=true;$('upload-progress').hidden=true;let failures=0;
+async function runBatch(){if(busy)return;setBusy(true);extracted=[];lastReport=[];$('results').replaceChildren();$('run').disabled=true;$('csv').disabled=true;$('nocosend').disabled=true;$('report').disabled=true;$('summary').hidden=true;$('upload-progress').hidden=true;let failures=0;
  for(let i=0;i<selected.length;i++){const file=selected[i];showStatus(`Processing ${i+1} of ${selected.length}: ${file.name}`);
-  try{const {html,profileUrl}=await readHTML(file);const doc=new DOMParser().parseFromString(html,'text/html');const parsed=getProfile(doc);if(!parsed.result.fullName||!doc.querySelector('main'))throw Error('Saved profile content not found');const key=canonicalProfile(profileUrl);const row=addRow(file.name,parsed.result.fullName,parsed.exp,parsed.edu,'Extracted','ok');extracted.push({file,...parsed,profileUrl:key?`https://www.linkedin.com/in/${key}/`:'',row});}
+  try{const {html,profileUrl}=await readHTML(file);const doc=new DOMParser().parseFromString(html,'text/html');if(mode==='organization'){
+    const result=getOrganization(doc,profileUrl);const row=addRow(file.name,result.name,result.followersCount,result.employeesCount,'Extracted','ok');extracted.push({file,result,profileUrl:result.companyURL,row});
+   }else{
+    if(doc.querySelector('.org-top-card-summary__title') || /linkedin\.com\/company\//i.test(profileUrl))throw Error('Company page selected in Individual mode');
+    const parsed=getProfile(doc);if(!parsed.result.fullName||!doc.querySelector('main'))throw Error('Saved profile content not found');const key=canonicalProfile(profileUrl);const row=addRow(file.name,parsed.result.fullName,parsed.exp,parsed.edu,'Extracted','ok');extracted.push({file,...parsed,profileUrl:key?`https://www.linkedin.com/in/${key}/`:'',row});
+   }}
   catch(err){failures++;addRow(file.name,'—','—','—',String(err.message||err),'bad');}
   if(i%3===0)await new Promise(resolve=>setTimeout(resolve,0));
  }
- $('run').disabled=false;$('csv').disabled=!extracted.length;$('nocosend').disabled=!extracted.length;$('count').textContent=`${extracted.length} successful · ${failures} failed · ${selected.length} total`;showStatus(extracted.length?`Extraction complete. ${failures?'Review failed files below.':''}`:'No profiles extracted.');
+ setBusy(false);$('run').disabled=false;$('csv').disabled=!extracted.length;$('nocosend').disabled=!extracted.length;$('count').textContent=`${extracted.length} successful · ${failures} failed · ${selected.length} total`;showStatus(extracted.length?`Extraction complete. ${failures?'Review failed files below.':''}`:'No profiles extracted.');
 }
 function renderSummary(items){const s={updated:0,updated_review:0,review:0,unmatched:0,failed:0};items.forEach(i=>{if(i.status in s)s[i.status]++;});$('summary').hidden=false;$('summary').replaceChildren();for(const [name,label] of [['updated','Updated'],['updated_review','Updated · check'],['review','Needs review'],['unmatched','Unmatched'],['failed','Failed']]){const b=document.createElement('div');b.className='tile';const n=document.createElement('strong');n.textContent=s[name];const l=document.createElement('span');l.textContent=label;b.append(n,l);$('summary').append(b);} }
 function showUploadProgress(completed, updated, total, detail=''){
@@ -122,15 +132,15 @@ function showUploadProgress(completed, updated, total, detail=''){
   $('upload-progress-track').setAttribute('aria-valuenow', String(percentage));
 }
 function recordUpdate(item,r){
-  lastReport.push({file:item.file.name,name:item.result.fullName,url:item.profileUrl,...r});
+  lastReport.push({file:item.file.name,name:item.result.fullName||item.result.name,url:item.profileUrl,...r});
   const cell=item.row.lastChild;
   cell.textContent=(r.status==='updated'?'Updated':r.status==='updated_review'?'Updated · check':r.status==='review'?'Review':r.status==='unmatched'?'Unmatched':'Failed')+(r.reason?' — '+r.reason:'');
   cell.className=['updated','updated_review'].includes(r.status)?'ok':r.status==='failed'?'bad':'warn';
 }
 async function upload(){
- if(!extracted.length)return;
- if(!confirm(`Update existing NocoDB rows for ${extracted.length} extracted profiles? No new rows will be created.`))return;
- $('nocosend').disabled=true;$('run').disabled=true;$('clear').disabled=true;
+ if(busy||!extracted.length)return;
+ if(!confirm(`Update existing NocoDB rows for ${extracted.length} extracted ${mode} records in the ${mode==='organization'?'Organizations':'Individuals'} table? No new rows will be created.`))return;
+ setBusy(true);$('nocosend').disabled=true;$('run').disabled=true;$('clear').disabled=true;
  lastReport=[];
  const chunks=[];for(let i=0;i<extracted.length;i+=20)chunks.push(extracted.slice(i,i+20));
  let completed=0,updated=0,failed=false;
@@ -143,7 +153,7 @@ async function upload(){
   try{
    const response=await fetch('/api/update-stream',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({profiles:chunk.map(x=>({file:x.file.name,profileUrl:x.profileUrl,fullName:x.result.fullName,fields:x.result}))})
+    body:JSON.stringify({mode,profiles:chunk.map(x=>({file:x.file.name,profileUrl:x.profileUrl,fullName:x.result.fullName||x.result.name,fields:x.result}))})
    });
    if(!response.ok){let message=`HTTP ${response.status}`;try{const data=await response.json();message=data.error||message;}catch{}throw Error(message);}
    if(!response.body)throw Error('This browser does not support streaming responses');
@@ -183,11 +193,12 @@ async function upload(){
   }
   $('report').disabled=false;
  }
- $('nocosend').disabled=false;$('run').disabled=false;$('clear').disabled=false;
+ setBusy(false);$('nocosend').disabled=false;$('run').disabled=false;$('clear').disabled=false;
  showUploadProgress(completed,updated,extracted.length,'Finished');
  showStatus(`Finished: ${updated} NocoDB records updated out of ${extracted.length} profiles. ${failed?'Some requests failed; check the report before retrying.':'See the summary and download the report.'}`);
 }
+for(const radio of document.querySelectorAll('input[name=mode]'))radio.addEventListener('change',()=>{if(busy)return;mode=radio.value;$('filepicker').value='';updateSelection([]);$('detail1').textContent=mode==='organization'?'Followers':'Experience';$('detail2').textContent=mode==='organization'?'Employees':'Education';$('run').textContent=mode==='organization'?'Extract organizations':'Extract profiles';});
 $('drop').addEventListener('click',()=>$('filepicker').click());$('drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('filepicker').click();}});$('filepicker').addEventListener('change',e=>updateSelection(e.target.files));
 for(const t of ['dragenter','dragover'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over');});for(const t of ['dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('over');});$('drop').addEventListener('drop',e=>updateSelection(e.dataTransfer.files));
-$('run').addEventListener('click',runBatch);$('csv').addEventListener('click',()=>download(combinedCSV(),'linkedin_profiles_combined.csv','text/csv;charset=utf-8'));$('nocosend').addEventListener('click',upload);$('report').addEventListener('click',()=>download(csvRows([['File','Name','Profile URL','Status','Match method','NocoDB ID','Reason'],...lastReport.map(r=>[r.file,r.name,r.url,r.status,r.method||'',r.recordId||'',r.reason||''])]),'linkedin_nocodb_update_report.csv','text/csv;charset=utf-8'));$('clear').addEventListener('click',()=>{$('filepicker').value='';updateSelection([]);$('status').style.display='none';});
+$('run').addEventListener('click',runBatch);$('csv').addEventListener('click',()=>download(combinedCSV(),mode==='organization'?'linkedin_organizations_combined.csv':'linkedin_profiles_combined.csv','text/csv;charset=utf-8'));$('nocosend').addEventListener('click',upload);$('report').addEventListener('click',()=>download(csvRows([['File','Name','Profile URL','Status','Match method','NocoDB ID','Reason'],...lastReport.map(r=>[r.file,r.name,r.url,r.status,r.method||'',r.recordId||'',r.reason||''])]),'linkedin_nocodb_update_report.csv','text/csv;charset=utf-8'));$('clear').addEventListener('click',()=>{$('filepicker').value='';updateSelection([]);$('status').style.display='none';});
 </script></body></html>
